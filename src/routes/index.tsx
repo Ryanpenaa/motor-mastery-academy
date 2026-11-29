@@ -270,6 +270,8 @@ function Index() {
       </div>
     </div></section>
 
+    <MotoReviews />
+
     <section data-meta-section="planos" id="planos" className="scroll-mt-4 bg-muted py-16 md:py-24"><div className="mx-auto max-w-5xl px-5 md:px-8"><SectionHeading eyebrow="Planos" title="Escolha como quer começar" text="Dois caminhos para iniciar hoje mesmo." />
       <div className="grid items-stretch gap-6 md:grid-cols-2">
         <article className="flex flex-col rounded-lg border border-border bg-card p-7"><p className="text-sm font-bold text-muted-foreground">Para quem quer começar</p><h3 className="mt-1 text-3xl font-extrabold uppercase">Plano Básico</h3><p className="my-7 font-display text-5xl font-extrabold">R$ 10,00</p><ul className="mb-8 space-y-3">{["80+ aulas em vídeo","Conteúdo 100% online","Acesso vitalício"].map(x=><li className="flex gap-2 text-sm" key={x}><Check className="size-5 text-primary"/>{x}</li>)}</ul><BasicPlanOffer basicCheckoutUrl="https://checkout.kitpro.store/VCCL1O8SD9G1" completeCheckoutUrl="https://checkout.kitpro.store/VCCL1O8SD9G2" /></article>
@@ -293,7 +295,6 @@ function Index() {
       </div><TrustLine />
     </div></section>
 
-    <MotoReviews />
 
     <section data-meta-section="garantia" className="bg-surface-dark py-16 text-surface-dark-foreground md:py-24"><div className="mx-auto grid max-w-7xl items-center gap-12 px-5 md:grid-cols-2 md:px-8"><div><p className="text-xs font-extrabold uppercase tracking-widest text-primary">Uma habilidade profissional</p><h2 className="mt-3 text-4xl font-extrabold uppercase md:text-5xl">Motos estão em todos os lugares</h2><p className="mt-5 leading-7 text-steel">Utilizadas para trabalho, transporte e lazer. Desenvolva uma base prática para entender manutenção, identificar defeitos e começar a buscar oportunidades.</p><div className="mt-7"><Cta /></div></div><div className="grid gap-4 sm:grid-cols-2"><div className="rounded-lg border border-primary/20 bg-surface-dark-soft p-6 sm:col-span-2"><Award className="mb-5 size-9 text-primary"/><h3 className="text-2xl font-bold uppercase">Certificado digital</h3><p className="mt-3 text-sm leading-6 text-steel">Incluído no Plano Profissional após a conclusão da formação.</p></div><div className="relative overflow-hidden rounded-2xl border border-accent/40 bg-surface-dark-soft p-6 shadow-xl sm:col-span-2 sm:p-8">
           <div className="flex flex-col items-center gap-6 text-center sm:flex-row sm:text-left">

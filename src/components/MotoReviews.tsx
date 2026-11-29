@@ -1,57 +1,88 @@
-import { useState, type FormEvent } from "react";
-import { Star, MessageSquarePlus, CheckCircle2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import useEmblaCarousel from "embla-carousel-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
-type Review = { id: string; nome: string; comentario: string; foto: string };
-const reviews: Review[] = [
-  { id: "guilherme", nome: "Guilherme da Paz", comentario: "Curso 5 estrelas, muito bom. Voltei só para comentar porque, quando comprei, estava com muito medo de ser golpe.", foto: "https://mecanicoautomotiva.lovable.app/__l5e/assets-v1/5ad4430d-077f-40ed-a8ac-f44fa11d4f01/guilherme.webp" },
-  { id: "jennifer", nome: "Jennifer S. Luz", comentario: "Recomendo muito mesmo. Realizei o curso e peguei meu certificado.", foto: "https://mecanicoautomotiva.lovable.app/__l5e/assets-v1/27556a6b-1d2f-4c61-9e0b-85fe70542fbb/jennifer.webp" },
-  { id: "carlos", nome: "Carlos Gomes", comentario: "Revisei principalmente pelo material ilustrado e pelas apostilas. Muito bom o curso todo.", foto: "https://mecanicoautomotiva.lovable.app/__l5e/assets-v1/0336291c-4504-4a17-aa34-9d751c1321ab/carlos.webp" },
+const feedbackImages = [
+  "/Conversa%20WhatsApp%20sobre%20curso%20de%20motos-1.webp",
+  "/Conversa%20no%20WhatsApp%20sobre%20curso%20de%20mec%C3%A2nica-2.webp",
+  "/Conversa%20sobre%20curso%20de%20mec%C3%A2nica%20de%20motos-3.webp",
+  "/Conversa%20de%20WhatsApp%20sobre%20curso%20de%20motos-4.webp",
+  "/7ec3c01e-1afa-4c4b-b31b-a9e8c3eb97fb.webp",
+  "/e48d44ae-a1b6-43e9-a1dd-a54f5634083c.webp",
 ];
 
 export function MotoReviews() {
-  const [open,setOpen] = useState(false);
-  const [nome,setNome] = useState("");
-  const [comentario,setComentario] = useState("");
-  const [estrelas,setEstrelas] = useState(0);
-  const [done,setDone] = useState(false);
-  const [error,setError] = useState("");
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setError("");
-    if (estrelas < 1) { setError("Escolha de 1 a 5 estrelas."); return; }
-    // Apenas demonstração visual: não armazenar nem transmitir os dados.
-    setDone(true); setNome(""); setComentario(""); setEstrelas(0);
-  }
-  return <section data-meta-section="avaliacoes" id="avaliacoes" className="bg-background py-14 md:py-20">
-    <div className="mx-auto max-w-6xl px-5 md:px-8">
-      <div className="mb-10 text-center">
-        <p className="mb-3 text-xs font-extrabold uppercase tracking-widest text-primary">Avaliações de alunos</p>
-        <h2 className="font-display text-4xl font-extrabold uppercase leading-tight md:text-5xl">O que nossos alunos estão dizendo</h2>
-        <p className="mx-auto mt-3 max-w-xl text-sm text-muted-foreground">Experiências compartilhadas por alunos da formação.</p>
+  const [viewportRef, carousel] = useEmblaCarousel({ align: "center", loop: true, duration: 35 });
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (!carousel) return;
+    const sync = () => setActiveIndex(carousel.selectedScrollSnap());
+    sync();
+    carousel.on("select", sync);
+    carousel.on("reInit", sync);
+    return () => { carousel.off("select", sync); carousel.off("reInit", sync); };
+  }, [carousel]);
+
+  useEffect(() => {
+    if (!carousel || paused) return;
+    const interval = window.setInterval(() => {
+      if (!document.hidden) carousel.scrollNext();
+    }, 3200);
+    return () => window.clearInterval(interval);
+  }, [carousel, paused]);
+
+  return (
+    <section id="avaliacoes" data-meta-section="avaliacoes" className="overflow-hidden bg-background py-12 md:py-20">
+      <div className="mx-auto max-w-6xl px-5 text-center md:px-8">
+        <p className="mb-3 text-xs font-extrabold uppercase tracking-widest text-primary">Depoimentos dos alunos</p>
+        <h2 className="font-display text-3xl font-extrabold uppercase leading-tight md:text-5xl">O que nossos alunos estão dizendo</h2>
+        <p className="mx-auto mt-3 max-w-xl text-sm text-muted-foreground">Confira os feedbacks compartilhados sobre a formação de mecânica de motos.</p>
       </div>
-      <div className="grid gap-4 md:grid-cols-3">
-        {reviews.map(review => <article key={review.id} className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-          <div className="flex items-center gap-3">
-            <img src={review.foto} alt={`Foto de ${review.nome}`} className="h-12 w-12 shrink-0 rounded-full object-cover" loading="lazy" width="48" height="48" decoding="async" />
-            <div className="min-w-0"><p className="font-bold text-foreground">{review.nome}</p><p className="text-xs text-muted-foreground">Avaliação de aluno</p></div>
+      <div
+        className="mx-auto mt-8 max-w-[680px] px-2 sm:px-5"
+        role="region"
+        aria-label="Feedbacks de alunos"
+        aria-roledescription="carrossel"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onFocusCapture={() => setPaused(true)}
+        onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false); }}
+      >
+        <div className="overflow-hidden" ref={viewportRef}>
+          <div className="flex touch-pan-y items-center">
+            {feedbackImages.map((src, index) => (
+              <div
+                key={src}
+                role="group"
+                aria-roledescription="slide"
+                aria-label={`Feedback ${index + 1} de ${feedbackImages.length}`}
+                className="min-w-0 shrink-0 grow-0 px-1.5 sm:px-2"
+                style={{ flexBasis: "52.6%" }}
+              >
+                <img
+                  src={src}
+                  alt={`Conversa de feedback de aluno do curso de mecânica de motos, imagem ${index + 1}`}
+                  className={`block h-auto w-full rounded-xl border border-border object-contain shadow-md transition-all duration-500 ${activeIndex === index ? "scale-100 opacity-100" : "scale-95 opacity-65"}`}
+                  loading="lazy"
+                  decoding="async"
+                  draggable={false}
+                />
+              </div>
+            ))}
           </div>
-          <div className="my-3 flex gap-1" aria-label="5 de 5 estrelas">{[1,2,3,4,5].map(n=><Star key={n} aria-hidden="true" className="h-4 w-4 fill-amber-400 text-amber-400" />)}</div>
-          <p className="text-sm leading-relaxed text-foreground">{review.comentario}</p>
-        </article>)}
+        </div>
+        <div className="mt-5 flex items-center justify-center gap-4">
+          <button type="button" onClick={() => carousel?.scrollPrev()} aria-label="Ver depoimento anterior" className="rounded-full border border-border bg-card p-2 text-foreground hover:border-primary"><ChevronLeft className="h-5 w-5" /></button>
+          <div className="flex gap-2" aria-label={`Depoimento ${activeIndex + 1} de ${feedbackImages.length}`}>
+            {feedbackImages.map((_, index) => (
+              <button key={index} type="button" aria-label={`Ir para depoimento ${index + 1}`} aria-current={activeIndex === index ? "true" : undefined} onClick={() => carousel?.scrollTo(index)} className={`h-2 rounded-full transition-all ${activeIndex === index ? "w-6 bg-primary" : "w-2 bg-border"}`} />
+            ))}
+          </div>
+          <button type="button" onClick={() => carousel?.scrollNext()} aria-label="Ver próximo depoimento" className="rounded-full border border-border bg-card p-2 text-foreground hover:border-primary"><ChevronRight className="h-5 w-5" /></button>
+        </div>
       </div>
-      <div className="mx-auto mt-8 max-w-xl">
-        <button type="button" onClick={() => {setOpen(!open);setDone(false);setError("");}} aria-expanded={open} className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-primary bg-primary/10 px-5 py-3 font-bold text-foreground transition-colors hover:bg-primary/20"><MessageSquarePlus className="h-5 w-5 text-primary" />{open ? "Fechar formulário" : "Deixe sua avaliação"}</button>
-        {open && <form onSubmit={handleSubmit} className="mt-4 space-y-4 rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-7">
-          <h3 className="text-xl font-bold">Sua avaliação</h3>
-          <p className="text-xs text-muted-foreground">Formulário demonstrativo: sua avaliação não será enviada, publicada ou armazenada.</p>
-          <label className="block text-sm font-semibold">Seu nome<input value={nome} onChange={e=>setNome(e.target.value)} required minLength={2} maxLength={70} autoComplete="name" placeholder="Digite seu nome" className="mt-2 w-full rounded-lg border border-border bg-background p-3 text-foreground" /></label>
-          <fieldset><legend className="mb-2 text-sm font-semibold">Sua nota</legend><div className="flex items-center gap-2">{[1,2,3,4,5].map(n=><button type="button" key={n} aria-label={`${n} ${n===1?"estrela":"estrelas"}`} aria-pressed={estrelas===n} onClick={()=>{setEstrelas(n);setError("");}} className="rounded-lg p-1 focus-visible:outline-2 focus-visible:outline-primary"><Star className={`h-8 w-8 ${n<=estrelas?"fill-amber-400 text-amber-400":"text-muted-foreground/40"}`} /></button>)}<span className="text-sm text-muted-foreground">{estrelas ? `${estrelas}/5` : "Selecione"}</span></div></fieldset>
-          <label className="block text-sm font-semibold">Seu comentário<textarea value={comentario} onChange={e=>setComentario(e.target.value)} required minLength={15} maxLength={1200} rows={4} placeholder="Conte sua experiência" className="mt-2 w-full rounded-lg border border-border bg-background p-3 text-foreground" /></label>
-          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-          {done && <div role="status" className="flex gap-2 rounded-lg border border-primary/20 bg-primary/10 p-3 text-sm"><CheckCircle2 className="h-5 w-5 shrink-0 text-primary" /><span>Obrigado pela sua avaliação!</span></div>}
-          <button type="submit" className="w-full rounded-lg bg-primary px-5 py-3 font-bold text-primary-foreground">Concluir avaliação</button>
-        </form>}
-      </div>
-    </div>
-  </section>;
+    </section>
+  );
 }
