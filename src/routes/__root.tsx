@@ -132,9 +132,8 @@ function RootComponent() {
     captureAndPersistTracking();
 
     // Meta may create/update _fbp/_fbc shortly after the Pixel initializes.
-    // Upsert the same tracking_id again with the freshest cookie values.
-    // Pixel loading can be delayed on mobile. Reconcile genuine Meta cookies
-    // without generating identifiers or creating additional conversion events.
+    // Refresh the locally stored session with the freshest cookie values so
+    // the checkout URL carries them to Vega. Nothing leaves the browser.
     const refreshTimers = [2500, 7500, 15000].map((delay) =>
       window.setTimeout(() => {
         captureAndPersistTracking();
@@ -158,22 +157,14 @@ function RootComponent() {
       document.head.appendChild(script);
     };
 
-    const schedulePixel = () => {
-      if ("requestIdleCallback" in window) {
-        window.requestIdleCallback(loadPixel, { timeout: 3000 });
-      } else {
-        globalThis.setTimeout(loadPixel, 2000);
-      }
-    };
-
-    if (document.readyState === "complete") schedulePixel();
-    else window.addEventListener("load", schedulePixel, { once: true });
+    // Load immediately, not on idle: the InitiateCheckout click listener and
+    // the _fbp cookie must exist before the lead can click through to Vega.
+    loadPixel();
 
     return () => {
       refreshTimers.forEach((timer) => window.clearTimeout(timer));
       document.removeEventListener("visibilitychange", refreshOnVisible);
       cancelled = true;
-      window.removeEventListener("load", schedulePixel);
     };
   }, []);
 

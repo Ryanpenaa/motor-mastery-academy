@@ -4,7 +4,7 @@
   if (w.__motoMetaPixel || location.pathname !== "/") return;
   if (navigator.globalPrivacyControl || navigator.doNotTrack === "1") return;
   w.__motoMetaPixel = true;
-  const pixelId = "1414444593913961";
+  const pixelId = "1515233404045829";
   if (!w.fbq) {
     const fbq = function (...args) {
       if (fbq.callMethod) fbq.callMethod.apply(fbq, args);
@@ -24,9 +24,11 @@
   w.fbq("set", "autoConfig", false, pixelId);
   w.fbq("init", pixelId);
   const product = { content_name: "Formação Mecânico de Motos", content_category: "Curso online", content_type: "product", content_ids: ["formacao-mecanica-motos"] };
-  function send(name, data = {}, custom = false) {
+  function send(name, data = {}, custom = false, eventId = null) {
     try {
-      w.fbq(custom ? "trackSingleCustom" : "trackSingle", pixelId, name, { ...product, ...data });
+      const payload = { ...product, ...data };
+      if (eventId) w.fbq(custom ? "trackSingleCustom" : "trackSingle", pixelId, name, payload, { eventID: eventId });
+      else w.fbq(custom ? "trackSingleCustom" : "trackSingle", pixelId, name, payload);
     } catch { /* Analytics must never prevent a checkout. */ }
   }
   send("PageView");
@@ -43,12 +45,15 @@
     const url = new URL(link.href, location.href);
     const offer = url.hostname === "checkout.kitpro.store" ? offers[url.pathname] : null;
     if (offer) {
+      const eventId = "ic_" + offer.plan + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
+      url.searchParams.set("event_id", eventId);
+      link.href = url.toString();
       send("InitiateCheckout", {
         value: offer.value, currency: "BRL", num_items: 1,
         content_ids: [offer.plan],
         contents: [{ id: offer.plan, quantity: 1, item_price: offer.value }],
-        plan: offer.plan, checkout_source: offer.source,
-      });
+        plan: offer.plan, checkout_source: offer.source, event_id: eventId,
+      }, false, eventId);
       // Give the browser pixel time to dispatch; never wait on Meta's availability.
       if (event.type === "click" && event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && (!link.target || link.target === "_self")) {
         event.preventDefault();

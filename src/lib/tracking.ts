@@ -10,15 +10,15 @@ export type TrackingSession = {
   utm_campaign: string | null;
   utm_content: string | null;
   utm_term: string | null;
+  utm_placement: string | null;
   user_agent: string;
   landing_url: string;
   referrer: string | null;
 };
 
 const STORAGE_KEY = "moto_tracking_session";
-const TRACKING_ENDPOINT =
-  "https://xahydzcmpikbioeyvwst.supabase.co/functions/v1/tracking-start";
-const OFFER_ID = "mecanica_motos";
+// No TrackUp/backend: attribution stays in the browser and is passed
+// straight to the Vega checkout in the checkout URL.
 
 function readCookie(name: string): string | null {
   if (typeof document === "undefined") return null;
@@ -139,6 +139,7 @@ export function initializeTracking(): TrackingSession | null {
     "utm_campaign",
     "utm_content",
     "utm_term",
+    "utm_placement",
   ] as const;
   const isChangedCampaign = utmKeys.some((key) => {
     const incoming = getQueryValue(params, key);
@@ -170,6 +171,7 @@ export function initializeTracking(): TrackingSession | null {
     utm_campaign: getQueryValue(params, "utm_campaign") ?? base?.utm_campaign ?? null,
     utm_content: getQueryValue(params, "utm_content") ?? base?.utm_content ?? null,
     utm_term: getQueryValue(params, "utm_term") ?? base?.utm_term ?? null,
+    utm_placement: getQueryValue(params, "utm_placement") ?? base?.utm_placement ?? null,
     user_agent: window.navigator.userAgent,
     landing_url: base?.landing_url ?? window.location.href,
     referrer: base?.referrer ?? (document.referrer || null),
@@ -178,39 +180,13 @@ export function initializeTracking(): TrackingSession | null {
   return session;
 }
 
-export function persistTrackingSession(
-  session: TrackingSession,
-  options: { keepalive?: boolean } = {},
-) {
-  if (typeof window === "undefined") return;
-
-  const body = JSON.stringify(session);
-
-  if (options.keepalive && typeof navigator.sendBeacon === "function") {
-    try {
-      const blob = new Blob([body], { type: "application/json" });
-      if (navigator.sendBeacon(TRACKING_ENDPOINT, blob)) return;
-    } catch {
-      // Fall through to fetch.
-    }
-  }
-
-  void fetch(TRACKING_ENDPOINT, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body,
-    keepalive: options.keepalive ?? false,
-  }).catch(() => {
-    // Tracking must never affect storefront rendering or checkout navigation.
-  });
+export function persistTrackingSession(session: TrackingSession) {
+  // Local only: nothing is sent to TrackUp or any tracking backend.
+  writeStoredSession(session);
 }
 
-export function captureAndPersistTracking(
-  options: { keepalive?: boolean } = {},
-): TrackingSession | null {
-  const session = initializeTracking();
-  if (session) persistTrackingSession(session, options);
-  return session;
+export function captureAndPersistTracking(): TrackingSession | null {
+  return initializeTracking();
 }
 
 export function getTrackingSession(): TrackingSession | null {
@@ -223,26 +199,26 @@ export function buildVegaCheckoutUrl(baseUrl: string): string {
   const session = getTrackingSession();
   if (!session) return baseUrl;
 
-  // Persist the freshest _fbp/_fbc immediately before checkout navigation.
-  persistTrackingSession(session, { keepalive: true });
-
   const checkoutUrl = new URL(baseUrl);
-  checkoutUrl.searchParams.set("click_id", session.tracking_id);
-  checkoutUrl.searchParams.set("offer_id", OFFER_ID);
 
-  if (session.fbclid) {
-    checkoutUrl.searchParams.set("fbclid", session.fbclid);
-  }
+  // Vega reads the click id from src and the campaign data from the UTMs;
+  // fbclid/fbp/fbc carry the Meta click identity into the checkout so the
+  // Purchase there matches the PageView/InitiateCheckout from this page.
+  checkoutUrl.searchParams.set("src", session.tracking_id);
 
-  const utms = {
+  const params = {
+    fbclid: session.fbclid,
+    fbp: session.fbp,
+    fbc: session.fbc,
     utm_source: session.utm_source,
     utm_medium: session.utm_medium,
     utm_campaign: session.utm_campaign,
     utm_content: session.utm_content,
     utm_term: session.utm_term,
+    utm_placement: session.utm_placement,
   };
 
-  Object.entries(utms).forEach(([key, value]) => {
+  Object.entries(params).forEach(([key, value]) => {
     if (value) checkoutUrl.searchParams.set(key, value);
   });
 
