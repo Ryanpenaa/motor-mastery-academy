@@ -274,7 +274,7 @@ function Index() {
 
     <section data-meta-section="planos" id="planos" className="scroll-mt-4 bg-muted py-16 md:py-24"><div className="mx-auto max-w-5xl px-5 md:px-8"><SectionHeading eyebrow="Planos" title="Escolha como quer começar" text="Dois caminhos para iniciar hoje mesmo." />
       <div className="grid items-stretch gap-6 md:grid-cols-2">
-        <article className="flex flex-col rounded-lg border border-border bg-card p-7"><p className="text-sm font-bold text-muted-foreground">Para quem quer começar</p><h3 className="mt-1 text-3xl font-extrabold uppercase">Plano Básico</h3><p className="my-7 font-display text-5xl font-extrabold">R$ 10,00</p><ul className="mb-8 space-y-3">{["80+ aulas em vídeo","Conteúdo 100% online","Acesso vitalício"].map(x=><li className="flex gap-2 text-sm" key={x}><Check className="size-5 text-primary"/>{x}</li>)}</ul><BasicPlanOffer basicCheckoutUrl="https://checkout.kitpro.store/VCCL1O8SD9G1" completeCheckoutUrl="https://checkout.kitpro.store/VCCL1O8SD9G2" /></article>
+        <article className="flex flex-col rounded-lg border border-border bg-card p-7"><p className="text-sm font-bold text-muted-foreground">Para quem quer começar</p><h3 className="mt-1 text-3xl font-extrabold uppercase">Plano Básico</h3><p className="my-7 font-display text-5xl font-extrabold">R$ 10,00</p><ul className="mb-8 space-y-3">{["80+ aulas em vídeo","Conteúdo 100% online","Acesso vitalício"].map(x=><li className="flex gap-2 text-sm" key={x}><Check className="size-5 text-primary"/>{x}</li>)}</ul><BasicPlanOffer basicCheckoutUrl="https://checkout.wiven.com.br/checkout/cmxfctl0g01oi01psyc0uxcyn?offer=GHJY73M&code=direct" completeCheckoutUrl="https://checkout.wiven.com.br/checkout/cmxfctl0g01oi01psyc0uxcyn?offer=ZO5AMK5&code=direct" /></article>
         <article className="relative flex flex-col rounded-lg border-2 border-primary bg-card p-7 shadow-xl">
           <span className="absolute -top-4 left-1/2 -translate-x-1/2 rounded-full bg-primary px-4 py-1.5 text-xs font-extrabold uppercase text-primary-foreground">Mais vendido</span>
           <p className="text-sm font-bold text-muted-foreground">Formação completa + materiais</p>
@@ -290,7 +290,7 @@ function Index() {
               {professionalBonuses.map(bonus => <li key={bonus} className="flex items-start gap-1.5 text-xs font-semibold leading-snug text-foreground"><Check className="mt-0.5 size-3.5 shrink-0 text-primary" /><span>{bonus}</span></li>)}
             </ul>
           </div>
-          <Button variant="sales" size="xl" asChild><a href="https://checkout.kitpro.store/VCCL1O8SD9G3" onClick={(event) => { event.currentTarget.href = buildVegaCheckoutUrl("https://checkout.kitpro.store/VCCL1O8SD9G3"); }}>Quero o Plano Profissional</a></Button>
+          <Button variant="sales" size="xl" asChild><a href="https://checkout.wiven.com.br/checkout/cmxfctl0g01oi01psyc0uxcyn?offer=39XX9C8&code=direct" onClick={(event) => { event.currentTarget.href = buildVegaCheckoutUrl("https://checkout.wiven.com.br/checkout/cmxfctl0g01oi01psyc0uxcyn?offer=39XX9C8&code=direct"); }}>Quero o Plano Profissional</a></Button>
         </article>
       </div><TrustLine />
     </div></section>

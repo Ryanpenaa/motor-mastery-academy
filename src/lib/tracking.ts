@@ -18,7 +18,7 @@ export type TrackingSession = {
 
 const STORAGE_KEY = "moto_tracking_session";
 // No TrackUp/backend: attribution stays in the browser and is passed
-// straight to the Vega checkout in the checkout URL.
+// straight to the Wiven checkout in the checkout URL.
 
 function readCookie(name: string): string | null {
   if (typeof document === "undefined") return null;
@@ -201,7 +201,7 @@ export function buildVegaCheckoutUrl(baseUrl: string): string {
 
   const checkoutUrl = new URL(baseUrl);
 
-  // Vega reads the click id from src and the campaign data from the UTMs;
+  // Wiven reads the click id from src and the campaign data from the UTMs;
   // fbclid/fbp/fbc carry the Meta click identity into the checkout so the
   // Purchase there matches the PageView/InitiateCheckout from this page.
   checkoutUrl.searchParams.set("src", session.tracking_id);
