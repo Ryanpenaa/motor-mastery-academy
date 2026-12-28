@@ -34,16 +34,16 @@
   send("PageView");
   send("ViewContent");
   const offers = {
-    "GHJY73M": { value: 10, plan: "basico", source: "popup_basic" },
-    "ZO5AMK5": { value: 18.9, plan: "completo_oferta", source: "popup_upgrade" },
-    "39XX9C8": { value: 27.9, plan: "profissional", source: "plan_card" },
+    "VCCL1O8SDABW": { value: 10, plan: "basico", source: "popup_basic" },
+    "VCCL1O8SDABX": { value: 18.9, plan: "completo_oferta", source: "popup_upgrade" },
+    "VCCL1O8SDC57": { value: 27.9, plan: "profissional", source: "plan_card" },
   };
   function onClick(event) {
     if (event.defaultPrevented || (event.type === "auxclick" && event.button !== 1)) return;
     const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
     if (!link) return;
     const url = new URL(link.href, location.href);
-    const offer = url.hostname === "checkout.wiven.com.br" ? offers[url.searchParams.get("offer")] : null;
+    const offer = url.protocol === "https:" && url.hostname === "checkout.kitmakers.online" ? offers[url.pathname.replace(/\/+$/, "").slice(1)] : null;
     if (offer) {
       const eventId = "ic_" + offer.plan + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
       url.searchParams.set("event_id", eventId);

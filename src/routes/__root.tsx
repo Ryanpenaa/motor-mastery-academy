@@ -133,7 +133,7 @@ function RootComponent() {
 
     // Meta may create/update _fbp/_fbc shortly after the Pixel initializes.
     // Refresh the locally stored session with the freshest cookie values so
-    // the checkout URL carries them to Vega. Nothing leaves the browser.
+    // the checkout URL carries them to the checkout provider.
     const refreshTimers = [2500, 7500, 15000].map((delay) =>
       window.setTimeout(() => {
         captureAndPersistTracking();
@@ -152,13 +152,13 @@ function RootComponent() {
       if (cancelled || document.getElementById("moto-meta-pixel")) return;
       const script = document.createElement("script");
       script.id = "moto-meta-pixel";
-      script.src = "/meta-pixel.js";
+      script.src = "/meta-pixel.js?v=kitmakers-20261228";
       script.async = true;
       document.head.appendChild(script);
     };
 
     // Load immediately, not on idle: the InitiateCheckout click listener and
-    // the _fbp cookie must exist before the lead can click through to Vega.
+    // the _fbp cookie must exist before the lead can click through to checkout.
     loadPixel();
 
     return () => {
