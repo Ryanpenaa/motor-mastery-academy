@@ -17,9 +17,9 @@ const ic = () => a.calls.filter(x => x[2] === "InitiateCheckout");
 a.events["moto:offer"]({ detail: { open: true } });
 a.events["moto:offer"]({ detail: { open: false } });
 assert.equal(ic().length, 0, "Opening/closing popup must not fire IC");
-for (const [suffix, value] of [["1", 10], ["2", 18.9], ["3", 27.9]]) {
+for (const [suffix, value] of [["VCCL1O8SDABW", 10], ["VCCL1O8SDABX", 18.9], ["VCCL1O8SDC57", 27.9]]) {
   let prevented = false;
-  a.events.click({ type: "click", button: 0, target: new a.Element("https://checkout.kitpro.store/VCCL1O8SD9G" + suffix), preventDefault() { prevented = true; } });
+  a.events.click({ type: "click", button: 0, target: new a.Element("https://checkout.kitmakers.online/" + suffix), preventDefault() { prevented = true; } });
   assert.equal(ic().at(-1)[3].value, value);
   assert.equal(ic().at(-1)[3].currency, "BRL");
   assert.equal(prevented, true);
@@ -27,7 +27,7 @@ for (const [suffix, value] of [["1", 10], ["2", 18.9], ["3", 27.9]]) {
 assert.equal(ic().length, 3);
 a.events.click({ type: "click", button: 0, target: new a.Element("https://example.com/#planos") });
 assert.equal(ic().length, 3);
-a.events.click({ type: "click", button: 0, target: new a.Element("https://evil.example/VCCL1O8SD9G1") });
+a.events.click({ type: "click", button: 0, target: new a.Element("https://evil.example/VCCL1O8SDABW") });
 assert.equal(ic().length, 3);
 a.timers.forEach(fn => fn());
 assert.equal(a.navigations.length, 3);
