@@ -16,7 +16,7 @@ import hero480Asset from "../assets/performance/hero-480.webp.asset.json";
 import hero800Asset from "../assets/performance/hero-800.webp.asset.json";
 import manropeAsset from "../assets/performance/manrope-variable.woff2.asset.json";
 import barlowAsset from "../assets/performance/barlow-condensed-variable.woff2.asset.json";
-import { captureAndPersistTracking } from "../lib/tracking";
+import { captureAndPersistTracking, TRACKUP_PRODUCT_ID } from "../lib/tracking";
 
 function NotFoundComponent() {
   return (
@@ -152,10 +152,20 @@ function RootComponent() {
       if (cancelled || document.getElementById("moto-meta-pixel")) return;
       const script = document.createElement("script");
       script.id = "moto-meta-pixel";
-      script.src = "/meta-pixel.js?v=kitmakers-20261228";
+      script.src = "/meta-pixel.js?v=trackup-20261228";
       script.async = true;
       document.head.appendChild(script);
     };
+
+    // TrackUp records visits and checkout clicks, while the existing Meta script
+    // owns browser Pixel events to avoid duplicate PageView/ViewContent/IC.
+    if (window.location.pathname === "/" && !(navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl && navigator.doNotTrack !== "1" && !document.getElementById("moto-trackup")) {
+      const script = document.createElement("script");
+      script.id = "moto-trackup";
+      script.src = `https://painelpessoallow.lovable.app/trackup-site.js?product=${TRACKUP_PRODUCT_ID}&pixel_events=off&v=20261228`;
+      script.async = true;
+      document.head.appendChild(script);
+    }
 
     // Load immediately, not on idle: the InitiateCheckout click listener and
     // the _fbp cookie must exist before the lead can click through to checkout.
