@@ -17,8 +17,9 @@ export type TrackingSession = {
 };
 
 const STORAGE_KEY = "moto_tracking_session";
-// No TrackUp/backend: attribution stays in the browser and is passed
-// straight to the checkout provider in the checkout URL.
+// TrackUp supplies the authoritative visit code when its script is available.
+// Keep the existing browser attribution as a fail-open fallback.
+export const TRACKUP_PRODUCT_ID = "a9f53ab0-8ea6-48b5-8811-aa19fe63f1ca";
 
 function readCookie(name: string): string | null {
   if (typeof document === "undefined") return null;
@@ -181,7 +182,7 @@ export function initializeTracking(): TrackingSession | null {
 }
 
 export function persistTrackingSession(session: TrackingSession) {
-  // Local only: nothing is sent to TrackUp or any tracking backend.
+  // The TrackUp script reports visits independently; this function only caches local attribution.
   writeStoredSession(session);
 }
 
@@ -199,11 +200,15 @@ export function buildVegaCheckoutUrl(baseUrl: string): string {
   const session = getTrackingSession();
   if (!session) return baseUrl;
 
-  const checkoutUrl = new URL(baseUrl);
+  const trackup = (window as Window & {
+    trackupCheckoutUrl?: Record<string, (url: string) => string>;
+  }).trackupCheckoutUrl?.[TRACKUP_PRODUCT_ID];
+  const checkoutUrl = new URL(trackup ? trackup(baseUrl) : baseUrl);
 
-  // Preserve the click id in src, campaign data in the UTMs, and Meta
-  // click identity (fbclid/fbp/fbc) in the destination checkout URL.
-  checkoutUrl.searchParams.set("src", session.tracking_id);
+  // Do not overwrite the TrackUp visit code with the legacy local ID.
+  if (!checkoutUrl.searchParams.has("src")) {
+    checkoutUrl.searchParams.set("src", session.tracking_id);
+  }
 
   const params = {
     fbclid: session.fbclid,
@@ -218,7 +223,7 @@ export function buildVegaCheckoutUrl(baseUrl: string): string {
   };
 
   Object.entries(params).forEach(([key, value]) => {
-    if (value) checkoutUrl.searchParams.set(key, value);
+    if (value && !checkoutUrl.searchParams.has(key)) checkoutUrl.searchParams.set(key, value);
   });
 
   return checkoutUrl.toString();
